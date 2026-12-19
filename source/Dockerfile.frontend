@@ -10,10 +10,12 @@ RUN test -n "$VITE_API_URL" && npm run build:frontend
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production PORT=3000
 WORKDIR /app
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/l14: COPY package.json package-lock.json ./
-15: RUN npm ci --omit=dev --no-audit --no-fund \
-16:     && npm cache clean --force \
-17:     && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/lib/node_modules/corepack /usr/local/bin/corepack
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund \
+    && npm cache clean --force \
+    && rm -f /app/package-lock.json \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/lib/node_modules/corepack /usr/local/bin/corepack
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/public ./public
 COPY --chown=node:node frontend/start.mjs ./frontend/start.mjs
